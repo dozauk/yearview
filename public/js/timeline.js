@@ -17,12 +17,12 @@ function monthStartOffset(year, month) {
   return dow === 0 ? 6 : dow - 1;
 }
 
-function totalCols(year, align) {
+function totalCols(months, align) {
   if (align === 'date') return 31;
   let max = 0;
-  for (let m = 0; m < 12; m++) {
-    const days = new Date(year, m + 1, 0).getDate();
-    max = Math.max(max, monthStartOffset(year, m) + days);
+  for (const { year, month } of months) {
+    const days = new Date(year, month + 1, 0).getDate();
+    max = Math.max(max, monthStartOffset(year, month) + days);
   }
   return max;
 }
@@ -60,11 +60,12 @@ function assignLanes(events) {
 
 // ── Main export ────────────────────────────────────────────────────────────
 
-export function renderTimeline(container, year, allEvents, visibleIds, onDayClick, align = 'weekday', colorOpts = {}) {
+// `months` is an array of 12 { year, month } pairs (top to bottom).
+export function renderTimeline(container, months, allEvents, visibleIds, onDayClick, align = 'weekday', colorOpts = {}) {
   const { colorSource = 'event', showChip = true, timedStyle = 'bar', fadePast = true } = colorOpts;
   container.innerHTML = '';
   const today = todayYmd();
-  const cols = totalCols(year, align);
+  const cols = totalCols(months, align);
   const gridTpl = `repeat(${cols}, 1fr)`;
 
   // Filter to visible calendars once
@@ -101,12 +102,16 @@ export function renderTimeline(container, year, allEvents, visibleIds, onDayClic
   container.appendChild(headerRow);
 
   // ── One row per month ─────────────────────────────────────────────────
-  for (let m = 0; m < 12; m++) {
+  months.forEach(({ year, month: m }, idx) => {
     const daysInMonth = new Date(year, m + 1, 0).getDate();
     const offset = align === 'weekday' ? monthStartOffset(year, m) : 0;
     const mm = String(m + 1).padStart(2, '0');
     const monthStart = `${year}-${mm}-01`;
     const monthEnd   = `${year}-${mm}-${String(daysInMonth).padStart(2, '0')}`;
+    // Mark the year on the first row and on each January so a window that
+    // straddles a year boundary stays unambiguous.
+    const showYear = idx === 0 || m === 0;
+    const monthLabel = MONTHS[m].slice(0, 3) + (showYear ? ` '${String(year).slice(2)}` : '');
 
     // Build positioned events clipped to this month
     const positioned = [];
@@ -155,7 +160,7 @@ export function renderTimeline(container, year, allEvents, visibleIds, onDayClic
 
     const label = document.createElement('div');
     label.className = 'tl-label';
-    label.textContent = MONTHS[m].slice(0, 3);
+    label.textContent = monthLabel;
     row.appendChild(label);
 
     const wrapper = document.createElement('div');
@@ -296,8 +301,8 @@ export function renderTimeline(container, year, allEvents, visibleIds, onDayClic
     row.appendChild(wrapper);
     const labelRight = document.createElement('div');
     labelRight.className = 'tl-label tl-label-right';
-    labelRight.textContent = MONTHS[m].slice(0, 3);
+    labelRight.textContent = monthLabel;
     row.appendChild(labelRight);
     container.appendChild(row);
-  }
+  });
 }

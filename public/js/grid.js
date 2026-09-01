@@ -37,7 +37,8 @@ function assignLanes(events) {
   }
 }
 
-export function renderGrid(container, year, allEvents, visibleIds, onDayClick, colorOpts = {}) {
+// `months` is an array of 12 { year, month } pairs (reading order).
+export function renderGrid(container, months, allEvents, visibleIds, onDayClick, colorOpts = {}) {
   const { colorSource = 'event', showChip = true, timedStyle = 'bar', fadePast = true } = colorOpts;
   container.innerHTML = '';
   const today = todayYmd();
@@ -48,17 +49,18 @@ export function renderGrid(container, year, allEvents, visibleIds, onDayClick, c
   const gridEl = document.createElement('div');
   gridEl.className = 'grid-months';
 
-  for (let m = 0; m < 12; m++) {
+  months.forEach(({ year, month: m }, idx) => {
     const days = monthGridDays(year, m);
     const weeks = toWeeks(days);
 
     const monthEl = document.createElement('div');
     monthEl.className = 'grid-month';
 
-    // Month title
+    // Month title — show the year on the first card and each January so a
+    // window straddling a year boundary stays unambiguous.
     const title = document.createElement('div');
     title.className = 'grid-month-title';
-    title.textContent = MONTHS[m];
+    title.textContent = (idx === 0 || m === 0) ? `${MONTHS[m]} ${year}` : MONTHS[m];
     monthEl.appendChild(title);
 
     // DOW header
@@ -234,7 +236,7 @@ export function renderGrid(container, year, allEvents, visibleIds, onDayClick, c
     });
 
     gridEl.appendChild(monthEl);
-  }
+  });
 
   container.appendChild(gridEl);
 }
