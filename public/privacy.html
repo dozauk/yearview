@@ -28,13 +28,12 @@
 
     <h2>Google data we access</h2>
     <ul>
-      <li><strong>Your calendars and events</strong> (<code>calendar.readonly</code>): calendar names and colours, and event details such as titles, dates, times, colours and links. YearView uses these only to show you your year view. It cannot create, edit, or delete your events.</li>
-      <li><strong>Your email address</strong> (<code>userinfo.email</code>): received from Google as part of sign-in. YearView does not use it to contact you.</li>
+      <li><strong>Your calendars and events</strong> (<code>calendar.readonly</code>): calendar names, colours and IDs (the ID of your main calendar is usually your email address), and event details such as titles, dates, times, colours and links. YearView uses these only to show you your year view. It cannot create, edit, or delete your events.</li>
     </ul>
 
     <h2>How data is stored and protected</h2>
     <ul>
-      <li>Google sign-in tokens, which can include your email address, are stored in a session database on the YearView server. They are not sent to your browser, and the database is not separately encrypted by the application.</li>
+      <li>Google access tokens are stored in a session database on the YearView server. They are not sent to your browser, and the database is not separately encrypted by the application.</li>
       <li>Calendar data is fetched from Google when you use YearView, passes through the server, and is shown in your browser. It is not written to the YearView database.</li>
       <li>Connections to YearView and to Google use HTTPS.</li>
       <li>A cookie keeps you signed in, and your display preferences are saved in your browser. YearView uses no analytics, advertising or tracking scripts.</li>
