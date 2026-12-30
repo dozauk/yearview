@@ -84,7 +84,6 @@ app.get('/auth/login', (req, res) => {
     state,
     scope: [
       'https://www.googleapis.com/auth/calendar.readonly',
-      'https://www.googleapis.com/auth/userinfo.email',
     ],
   });
   // Save state to session before redirecting — explicit save ensures it's
